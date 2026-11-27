@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Orangutan Rescue: Fire Mission</title>
+<style>
+:root{--blue:#19b5ff;--turq:#1de9c6;--orange:#ff8a1f;--red:#e8330f;--gold:#ffd23f;color-scheme:dark;box-sizing:border-box}
+html,body{height:100%;margin:0;background:#070b2a;color:#fff;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;overflow:hidden}
+.scr{position:fixed;inset:0;display:none}.scr.on{display:block}
+.pg{overflow:auto;background:radial-gradient(ellipse at 50% 0,#4b2aa8 0,#1a1260 42%,#070b2a 78%)}
+.wrap{max-width:860px;margin:0 auto;padding:max(16px,env(safe-area-inset-top,0px)) 16px 40px;text-align:center}
+h1{font-size:clamp(28px,6vw,56px);margin:.2em 0;line-height:1.05;background:linear-gradient(90deg,#ffd23f,#ff8a1f,#e8330f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-style:italic;color:var(--turq);font-size:clamp(16px,3vw,24px)}
+.fam{font-size:clamp(64px,15vw,120px);filter:drop-shadow(0 10px 14px #000a);animation:bob 3s ease-in-out infinite}
+.btn{font:inherit;font-weight:800;font-size:clamp(16px,2.6vw,22px);color:#fff;border:0;border-radius:16px;padding:14px 22px;min-height:52px;margin:6px;cursor:pointer;background:linear-gradient(180deg,#2fd0ff,#0b6bd6);box-shadow:0 5px 0 #063d8a,0 8px 18px #0008}
+.btn.go{background:linear-gradient(180deg,#ffb23f,#e8330f);box-shadow:0 5px 0 #8a1c06,0 8px 18px #0008}
+.btn.sm{font-size:13px;min-height:38px;padding:6px 11px;margin:2px;border-radius:12px;box-shadow:0 3px 0 #063d8a}
+.btn.go.sm{box-shadow:0 3px 0 #8a1c06}
+.btn:active{transform:translateY(3px)}
+.card{background:#0b123fcc;border:2px solid #2fd0ff66;border-radius:18px;padding:14px 18px;margin:12px auto}
+.note{border-color:var(--gold);color:#fff3c4;font-size:15px}
+#stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#0a1038,#2a1066 50%,#7a2410)}
+#trees{position:absolute;left:0;right:0;bottom:0;font-size:min(14vw,110px);white-space:nowrap;opacity:.3;text-align:center;line-height:1;overflow:hidden}
+#vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:none;opacity:.7}
+#top{position:absolute;left:0;right:0;top:0;z-index:4;padding:max(6px,env(safe-area-inset-top,0px)) 8px 0}
+.hud{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-weight:800;font-size:clamp(12px,2vw,15px)}
+.pill{background:#070b2acc;border:1px solid #2fd0ff88;border-radius:20px;padding:5px 11px}
+.bar{height:10px;background:#0007;border-radius:6px;overflow:hidden;min-width:70px;flex:1}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--turq),var(--blue));transition:width .3s}
+#q{display:flex;gap:10px;align-items:center;margin:6px auto 0;max-width:900px;background:#070b2aeb;border:2px solid var(--gold);border-radius:16px;padding:8px 14px;font-size:clamp(15px,2.8vw,24px);font-weight:800}
+#cm{position:absolute;left:50%;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;background:#070b2ae0;border:1px solid var(--turq);border-radius:14px;padding:6px 12px;font-size:13px;text-align:center;width:max-content;max-width:92%}
+.ast{position:absolute;z-index:2;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .4s,transform .4s}
+.ast.out{opacity:0;transform:scale(.4);pointer-events:none}
+.fw{position:absolute;inset:0;animation:fl 5s ease-in-out infinite}
+.rk{position:absolute;inset:0;border-radius:48% 52% 45% 55%/55% 45% 55% 45%;background:radial-gradient(circle at 35% 30%,#ffc15a,#e8420f 45%,#5a1204 82%);box-shadow:0 0 calc(34px*var(--f)) #ff6a00,inset -10px -14px 24px #0008;filter:hue-rotate(calc((1 - var(--f))*190deg)) brightness(calc(.7 + var(--f)*.3));animation:spin 16s linear infinite}
+.flm{position:absolute;inset:0;pointer-events:none;opacity:var(--f);transform:scale(calc(.4 + var(--f)*.6));transform-origin:50% 85%}
+.flm span{position:absolute;font-size:calc(var(--s)*.28);animation:flk .5s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #ff7a00)}
+.lab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:80%;background:#070b2ab0;border-radius:12px;padding:4px 6px;font-weight:800;text-align:center;line-height:1.15;text-shadow:0 1px 2px #000}
+.ast.sense .lab{outline:3px solid var(--turq)}
+#msg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:20;display:none;text-align:center;pointer-events:none;width:90%}
+#msg b{display:block;font-size:clamp(26px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 #8a1c06,0 0 24px #1de9c6}
+#msg small{display:block;font-size:clamp(16px,3.2vw,28px);margin-top:6px;text-shadow:0 2px 6px #000}
+#fx{position:fixed;inset:0;z-index:15;pointer-events:none}
+.modal{position:fixed;inset:0;background:#000b;display:none;z-index:30;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.modal.on{display:flex}.modal .card{max-width:560px;background:#0b123f;text-align:left}
+.modal p,.modal li{line-height:1.45}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes fl{0%,100%{transform:translate(0,0)}50%{transform:translate(6px,-12px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes flk{from{transform:scale(1,.9) rotate(-6deg)}to{transform:scale(1.1,1.15) rotate(6deg)}}
+@keyframes pop{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}25%,80%{transform:translate(-50%,-50%) scale(1);opacity:1}100%{opacity:0;transform:translate(-50%,-50%)}}
+@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+</style></head><body>
+
+<!-- HOME -->
+<div id="home" class="scr pg on"><div class="wrap">
+<div class="fam">🦧<span style="font-size:.55em">🦧</span> 🤖 <span style="font-size:.5em">🐦🌴</span></div>
+<h1>ORANGUTAN RESCUE: FIRE MISSION</h1>
+<div class="sub">Save the Forest, Save Their Future!</div>
+<div class="card">The forests of Kalimantan are in danger! Forest fires are threatening the homes of endangered orangutans. Join the rescue squad, complete eight missions, and help protect their habitat!</div>
+<div><button class="btn go" onclick="startGame()">START MISSION</button><button class="btn" onclick="openM('howM')">HOW TO PLAY</button><button class="btn" onclick="openM('permM')">CAMERA PERMISSION</button><button class="btn" onclick="backHome()">BACK TO HOME</button></div>
+<div class="card note"><b>TEACHER’S NOTE:</b> Make sure the area in front of the camera is spacious, well-lit, and free from obstacles. Students should remain in a safe position and perform gentle hand movements without running, jumping, or making forceful gestures.</div>
+<div style="font-size:13px;opacity:.8">Camera is optional: you can also play with mouse or touch.</div>
+</div></div>
+
+<!-- GAME -->
+<div id="game" class="scr"><div id="stage">
+<div id="trees">🌴🌳🌿🌴🌳🌴🌿🌳🌴🌳🌿🌴</div>
+<video id="vid" playsinline muted></video>
+<div id="layer"></div>
+<div id="top">
+<div class="hud"><span class="pill" id="mi"></span><span class="pill" id="sc"></span><div class="bar" title="Rescue progress"><i id="ob"></i></div><button class="btn sm" id="bSnd">SOUND: ON</button><button class="btn sm" id="bMus">MUSIC: ON</button><button class="btn sm" onclick="backHome()">HOME</button></div>
+<div class="hud" style="margin-top:3px"><span class="pill" id="cs"></span><button class="btn sm" id="bOff" onclick="camOff()">TURN OFF CAMERA</button><button class="btn sm go" id="bOn" onclick="openM('permM')">ALLOW CAMERA</button><span class="pill" id="pc"></span><div class="bar"><i id="pb"></i></div></div>
+<div id="q"><span>🤖</span><span id="qt"></span></div>
+</div>
+<div id="cm"></div>
+</div></div>
+
+<!-- FINAL -->
+<div id="end" class="scr pg"><div class="wrap">
+<div class="fam">🦧<span style="font-size:.55em">🦧</span> 🌳🌴</div>
+<h1>MISSION ACCOMPLISHED!</h1>
+<div class="sub" style="font-weight:800;font-style:normal">YOU ARE AN ORANGUTAN HERO!</div>
+<div class="card"><div style="font-size:clamp(22px,5vw,36px);font-weight:800" id="fs"></div><div id="fm"></div><div class="bar" style="margin:10px auto;max-width:360px"><i id="fb" style="width:100%"></i></div><div>Rescue progress: 100%</div></div>
+<div class="card note">Protecting forests means protecting wildlife and our future.</div>
+<div><button class="btn go" onclick="startGame()">PLAY AGAIN</button><button class="btn" onclick="backHome()">BACK TO HOME</button><button class="btn" id="eOff" onclick="camOff()">TURN OFF CAMERA</button></div>
+</div></div>
+
+<div id="msg"></div><canvas id="fx"></canvas>
+
+<!-- MODALS -->
+<div id="permM" class="modal"><div class="card"><h2 style="margin-top:0">Camera Permission</h2>
+<p><b>The camera is used only to detect movement in real time. No video or images are recorded or stored.</b></p>
+<p>Camera processing happens locally in your browser. No video or image data is uploaded to any server.</p>
+<p style="font-size:13px;opacity:.85">Camera access needs HTTPS or localhost. Stand where you can move your hands gently, then click ALLOW CAMERA.</p>
+<div id="permErr" style="color:#ffb3a1;min-height:1.2em"></div>
+<button class="btn go" onclick="camOn()">ALLOW CAMERA</button><button class="btn" onclick="closeM()">PLAY WITH MOUSE / TOUCH</button></div></div>
+<div id="howM" class="modal"><div class="card"><h2 style="margin-top:0">How to Play</h2><ol>
+<li>Read the question at the top. Six fire asteroids show the answers.</li>
+<li>Find the correct answer. With the camera on, stand so your hands are over that asteroid and make <b>10 gentle open-palm pushes</b> (pause a moment between pushes).</li>
+<li>No camera? Click or tap the correct asteroid 10 times.</li>
+<li>The correct asteroid cools down and is extinguished. Wrong ones give a hint, no penalty.</li>
+<li>Finish 8 missions for up to 800 points.</li></ol>
+<p style="font-size:13px">Safety: no running, jumping or forceful movements. All fire is virtual.</p>
+<button class="btn" onclick="closeM()">GOT IT</button></div></div>
+
+<script>
+"use strict";
+/* ===== CONFIG ===== */
+const CFG={thr:.07,rst:.03,cool:450,need:10,wrongNeed:3,sw:96,pix:28,touchCool:260};
+const Q=[
+{q:`What does the word ‘endangered’ mean?`,o:[`Animals that are very dangerous`,`Animals at risk of extinction`,`Animals that live in the ocean`,`Animals that are easy to find`,`Animals that live in groups`,`Animals that eat plants`],a:1,h:`Think about animals that could disappear forever.`},
+{q:`Where do orangutans naturally live?`,o:[`Tropical rainforests`,`Polar regions`,`Desert areas`,`Deep oceans`,`Snowy mountains`,`Urban buildings`],a:0,h:`Orangutans need tall trees, fruit and warm, wet weather.`},
+{q:`What is one major consequence of forest fires for orangutans?`,o:[`They get more food.`,`Their habitat is destroyed.`,`Their population increases.`,`The forest becomes larger.`,`They find more clean water.`,`Their natural predators disappear.`],a:1,h:`Fire burns the trees where they live.`},
+{q:`Which human activity can contribute to forest fires?`,o:[`Planting trees`,`Protecting wildlife`,`Clearing land by burning vegetation`,`Building animal shelters`,`Cleaning rivers`,`Replanting forests`],a:2,h:`Look for the activity that uses fire to clear land.`},
+{q:`What does ‘habitat destruction’ mean?`,o:[`Protecting animal homes`,`Building new animal shelters`,`Damaging or destroying natural living environments`,`Increasing wildlife populations`,`Cleaning the environment`,`Studying animal behavior`],a:2,h:`A habitat is a home in nature. What does destruction mean?`},
+{q:`What should people do if they notice a forest fire?`,o:[`Approach the fire alone.`,`Play near the burning area.`,`Ignore the situation.`,`Alert responsible adults and emergency authorities from a safe place.`,`Enter the forest to rescue animals without assistance.`,`Take unnecessary risks to record the fire.`],a:3,h:`The safest choice is to get help and stay away from danger.`},
+{q:`Which action helps protect orangutans in the long term?`,o:[`Destroying forests`,`Supporting habitat conservation and reforestation`,`Hunting wild animals`,`Burning vegetation`,`Polluting rivers`,`Cutting down trees without replanting`],a:1,h:`Choose the action that protects and restores their forest home.`},
+{q:`Why is protecting orangutan habitats important for biodiversity?`,o:[`It helps maintain the balance of rainforest ecosystems.`,`It makes forests disappear.`,`It reduces the number of plant species.`,`It increases pollution.`,`It destroys food chains.`,`It removes all forest animals.`],a:0,h:`Biodiversity is the variety of life that keeps an ecosystem balanced.`}
+];
+const MSG=[`Great job, Rescue Hero!`,`Amazing work!`,`You saved another part of the forest!`,`Keep going!`,`One step closer to saving the orangutans!`];
+const $=id=>document.getElementById(id);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let st={run:0,on:false,m:0,done:0,score:0,cnt:0,wrong:0,locked:false};
+const vid=$("vid"),stage=$("stage"),layer=$("layer");
+
+/* ===== SCREENS & MODALS ===== */
+function show(id){["home","game","end"].forEach(s=>$(s).classList.toggle("on",s===id))}
+function openM(id){$(id).classList.add("on")}
+function closeM(){document.querySelectorAll(".modal").forEach(m=>m.classList.remove("on"))}
+
+/* ===== AUDIO (Web Audio API, synthesized, starts after first click) ===== */
+let AC=null,sfxOn=true,musOn=true,mt=0,ct=0,step=0;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume();return AC}
+function tone(f,d,type="sine",v=.12,delay=0,music=false){
+  if(!AC||(music?!musOn:!sfxOn))return;
+  const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);
+  g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v,fc,delay=0){
+  if(!AC||!sfxOn)return;
+  const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);
+  for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();
+  s.buffer=b;f.type="bandpass";f.frequency.value=fc;g.gain.value=v;
+  s.connect(f);f.connect(g);g.connect(AC.destination);s.start(AC.currentTime+delay)}
+const sfx={
+  pop:()=>tone(520+Math.random()*80,.12,"triangle",.1),
+  good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.25,"triangle",.14,i*.09)),
+  splash:()=>{noise(.8,.4,1800);noise(.5,.2,700,.1)},
+  alert:()=>{tone(300,.2,"square",.05);tone(240,.25,"square",.05,.18)},
+  done:()=>[392,494,587,784,988].forEach((f,i)=>tone(f,.4,"sine",.15,i*.12))};
+const SC=[0,3,5,7,10,12];
+function music(){ // gentle futuristic arpeggio + low pad
+  if(!AC||!musOn)return;step++;
+  if(step%8===0)tone(110,1.4,"sine",.1,0,true);
+  if(step%2===0)tone(440*Math.pow(2,SC[Math.random()*6|0]/12),.5,"triangle",.045,0,true)}
+function startAudio(){ac();
+  if(!mt)mt=setInterval(music,320);
+  if(!ct)ct=setInterval(()=>{if(Math.random()<.6)noise(.05,.07,3000+Math.random()*3000)},260)} // fire crackle ambience
+$("bSnd").onclick=()=>{sfxOn=!sfxOn;$("bSnd").textContent="SOUND: "+(sfxOn?"ON":"OFF")};
+$("bMus").onclick=()=>{musOn=!musOn;$("bMus").textContent="MUSIC: "+(musOn?"ON":"OFF")};
+
+/* ===== PARTICLES (embers, splash, steam, confetti) ===== */
+const fx=$("fx"),f2=fx.getContext("2d");let P=[];
+function rs(){fx.width=innerWidth;fx.height=innerHeight}rs();
+addEventListener("resize",()=>{rs();if(st.on)layout()});
+function splash(x,y){
+  for(let i=0;i<70;i++){const a=Math.random()*6.28,s=2+Math.random()*7;
+    P.push({k:"w",x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3,l:1,r:3+Math.random()*4,c:`hsl(${185+Math.random()*30} 100% ${55+Math.random()*25}%)`})}
+  for(let i=0;i<22;i++)P.push({k:"s",x:x+(Math.random()-.5)*60,y:y+(Math.random()-.5)*30,vx:(Math.random()-.5)*1.2,vy:-1-Math.random()*1.5,l:1,r:14+Math.random()*16})}
+function confetti(){for(let i=0;i<140;i++)P.push({k:"c",x:Math.random()*fx.width,y:-20-Math.random()*400,vx:(Math.random()-.5)*2,vy:2+Math.random()*3,l:1,r:5+Math.random()*5,c:`hsl(${Math.random()*360} 90% 60%)`})}
+function fxLoop(){
+  requestAnimationFrame(fxLoop);f2.clearRect(0,0,fx.width,fx.height);
+  if(P.length<260&&Math.random()<.5)P.push({k:"e",x:Math.random()*fx.width,y:fx.height+5,vx:(Math.random()-.5)*.6,vy:-.8-Math.random()*1.4,l:1,r:1.5+Math.random()*2.5,c:`hsl(${15+Math.random()*30} 100% 60%)`});
+  if(Math.random()<.03)P.push({k:"s",x:Math.random()*fx.width,y:fx.height,vx:.3,vy:-.6,l:1,r:30,smoke:1});
+  P=P.filter(p=>p.l>0);
+  for(const p of P){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.k==="w"){p.vy+=.28;p.l-=.018}else if(p.k==="s"){p.r+=.5;p.l-=p.smoke?.006:.012}
+    else if(p.k==="c"){p.l-=.003;p.vx+=Math.sin(p.y/30)*.05}else p.l-=.004;
+    f2.globalAlpha=Math.max(0,p.k==="s"?p.l*(p.smoke?.12:.35):p.l);
+    f2.fillStyle=p.k==="s"?"#dfe9f5":p.c;f2.beginPath();
+    if(p.k==="c")f2.rect(p.x,p.y,p.r,p.r*.6);else f2.arc(p.x,p.y,p.r,0,6.283);f2.fill()}
+  f2.globalAlpha=1}
+fxLoop();
+function flash(t,s){const m=$("msg");m.innerHTML="<b></b><small></small>";m.firstChild.textContent=t;m.lastChild.textContent=s||"";
+  m.style.display="block";m.style.animation="none";void m.offsetWidth;m.style.animation="pop 2.2s forwards"}
+
+/* ===== GAME ===== */
+let ast=[],ZT=0,lastTouch=[];
+function startGame(){
+  startAudio();closeM();
+  st={run:st.run+1,on:true,m:0,done:0,score:0,cnt:0,wrong:0,locked:false};
+  show("game");build();hud();camUI()}
+function backHome(){st.on=false;st.run++;camOff();layer.innerHTML="";ast=[];show("home");closeM()}
+function hud(){
+  $("mi").textContent=`Mission ${st.m+1} of 8`;$("sc").textContent=`Score: ${st.score} / 800`;
+  $("ob").style.width=st.done/8*100+"%";$("pc").textContent=`Push count: ${st.cnt}/${CFG.need}`;
+  $("pb").style.width=st.cnt/CFG.need*100+"%";$("qt").textContent=Q[st.m].q}
+function build(){ // six asteroids, answers shuffled across six zones
+  layer.innerHTML="";st.cnt=0;st.wrong=0;st.locked=false;lastTouch=[];
+  const q=Q[st.m],order=shuffle([0,1,2,3,4,5]);
+  ast=order.map((oi,z)=>{
+    const el=document.createElement("div");el.className="ast";el.style.setProperty("--f",1);
+    el.innerHTML=`<div class="fw"><div class="rk"></div><div class="flm"><span style="left:8%;top:6%">🔥</span><span style="left:38%;top:-10%">🔥</span><span style="left:66%;top:6%">🔥</span><span style="left:-6%;top:40%">🔥</span><span style="left:76%;top:42%">🔥</span></div><div class="lab"></div></div>`;
+    el.querySelector(".lab").textContent=q.o[oi];
+    el.querySelector(".fw").style.animationDelay=-Math.random()*5+"s";
+    el.onclick=()=>touchPush(z);layer.appendChild(el);
+    return{el,o:oi,jx:Math.random()-.5,jy:Math.random()-.5}});
+  layout()}
+function layout(){ // zones: 3 columns x 2 rows in the middle/lower part of the camera area
+  const W=stage.clientWidth,H=stage.clientHeight;if(!W)return;
+  ZT=Math.max(H*.26,$("top").offsetHeight+8);
+  const zw=W/3,zh=(H-ZT)/2,sz=Math.min(zw*.9,zh*.9,230);
+  ast.forEach((a,z)=>{const c=z%3,r=z/3|0,s=a.el.style;
+    s.width=s.height=sz+"px";s.setProperty("--s",sz+"px");
+    s.left=(c*zw+zw/2-sz/2+a.jx*(zw-sz)*.6)+"px";s.top=(ZT+r*zh+zh/2-sz/2+a.jy*(zh-sz)*.6)+"px";
+    a.el.querySelector(".lab").style.fontSize=Math.max(10,Math.min(17,sz/10.5))+"px"})}
+function touchPush(z){const n=performance.now();if(n-(lastTouch[z]||0)<CFG.touchCool)return;lastTouch[z]=n;push(z)}
+function push(z){ // one qualifying movement event on zone z
+  if(!st.on||st.locked||!ast[z])return;
+  const a=ast[z],q=Q[st.m];sfx.pop();
+  a.el.firstChild.animate([{transform:"scale(1.1)"},{transform:"scale(1)"}],{duration:160});
+  if(a.o===q.a){
+    st.cnt++;a.el.style.setProperty("--f",Math.max(0,1-st.cnt/CFG.need));hud();
+    if(st.cnt>=CFG.need)win(z)
+  }else{ // incorrect asteroids never award points
+    a.el.animate([{transform:"translateX(0)"},{transform:"translateX(-7px)"},{transform:"translateX(7px)"},{transform:"translateX(0)"}],{duration:250});
+    if(++st.wrong>=CFG.wrongNeed){st.wrong=0;sfx.alert();flash("TRY AGAIN, RESCUE HERO!",`Hint: ${q.h}`)}}}
+function win(z){
+  st.locked=true;st.score+=100;st.done++;const r=st.run,a=ast[z],b=a.el.getBoundingClientRect();
+  splash(b.left+b.width/2,b.top+b.height/2);sfx.splash();setTimeout(sfx.good,200);
+  a.el.classList.add("out");ast.forEach((x,i)=>{if(i!==z)x.el.style.opacity=.25});
+  flash("FIRE EXTINGUISHED!",MSG[(st.m+1)%MSG.length]);hud();
+  setTimeout(()=>{if(r!==st.run||!st.on)return;if(st.m>=7)finish();else{st.m++;build();hud()}},2500)}
+function finish(){
+  st.on=false;show("end");$("fs").textContent=`Final score: ${st.score} / 800`;
+  $("fm").textContent=`Missions completed: ${st.done} of 8`;camUI();sfx.done();confetti();setTimeout(confetti,1800)}
+
+/* ===== CAMERA: pure JavaScript frame differencing (no libraries, nothing recorded or uploaded) ===== */
+let stream=null,raf=0,prevG=null,lastT=0,zs=[];
+const dc=document.createElement("canvas"),dx=dc.getContext("2d",{willReadFrequently:true}); // hidden processing canvas
+async function camOn(){
+  const err=$("permErr");err.textContent="";
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){
+    err.textContent="This browser cannot access the camera (HTTPS or localhost is required). You can play with mouse or touch instead.";return false}
+  try{
+    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})}
+    catch(e1){if(e1&&(e1.name==="NotAllowedError"||e1.name==="SecurityError"))throw e1;stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false})} // retry with simple constraints
+  }catch(e){stream=null;const n=(e&&e.name)||"Error",pp=document.permissionsPolicy||document.featurePolicy,blocked=pp&&pp.allowsFeature&&!pp.allowsFeature("camera");
+    err.textContent=blocked?"The camera is blocked because this page is shown inside another page. Open the game file directly in your browser to use the camera, or play with mouse/touch.":n==="NotAllowedError"?"Camera permission was denied. Click the camera icon in the address bar, choose Allow, then try again, or play with mouse/touch.":n==="NotFoundError"?"No camera was found on this device. You can play with mouse or touch.":n==="NotReadableError"?"The camera is being used by another app. Close it and try again, or play with mouse/touch.":"The camera could not start ("+n+"). You can play with mouse or touch.";camUI();return false}
+  vid.srcObject=stream;try{await vid.play()}catch(e){}
+  vid.style.display="block";prevG=null;zs=[0,1,2,3,4,5].map(()=>({armed:true,last:0}));
+  camUI();closeM();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);return true}
+function camOff(){ // stop tracks, stop loop, clear frame data, disable detection
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;cancelAnimationFrame(raf);raf=0;prevG=null;vid.srcObject=null;vid.style.display="none";
+  dx.clearRect(0,0,dc.width,dc.height);document.querySelectorAll(".ast").forEach(e=>e.classList.remove("sense"));camUI()}
+function camUI(){
+  const on=!!stream;$("cs").textContent="CAMERA STATUS: "+(on?"ACTIVE":"OFF");
+  $("bOff").style.display=on?"":"none";$("bOn").style.display=on?"none":"";$("eOff").style.display=on?"":"none";
+  $("cm").textContent=on?"Hands over an answer asteroid: gentle open-palm pushes, pausing between each. No running or jumping."
+    :"Camera is off. Click or tap an asteroid to push, or press ALLOW CAMERA.";
+  if(st.on)layout()}
+function loop(t){
+  raf=requestAnimationFrame(loop);
+  if(!stream||vid.readyState<2||t-lastT<50)return;lastT=t; // ~20 fps is plenty
+  const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H||!vid.videoWidth)return;
+  const cw=CFG.sw,ch=Math.max(8,Math.round(cw*H/W));
+  if(dc.width!==cw||dc.height!==ch){dc.width=cw;dc.height=ch;prevG=null}
+  // draw the same cropped, mirrored view the player sees (object-fit: cover)
+  const vw=vid.videoWidth,vh=vid.videoHeight,sa=W/H;let sw=vw,sh=vh,sx=0,sy=0;
+  if(vw/vh>sa){sw=vh*sa;sx=(vw-sw)/2}else{sh=vw/sa;sy=(vh-sh)/2}
+  dx.save();dx.scale(-1,1);dx.drawImage(vid,sx,sy,sw,sh,-cw,0,cw,ch);dx.restore();
+  const d=dx.getImageData(0,0,cw,ch).data,n=cw*ch,g=new Uint8Array(n);
+  for(let i=0;i<n;i++)g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
+  if(prevG&&prevG.length===n&&st.on&&!st.locked){
+    const zt=ZT/H,cnt=[0,0,0,0,0,0],area=[0,0,0,0,0,0];let tot=0;
+    for(let y=0;y<ch;y++){const fy=y/ch;if(fy<zt)continue;const r=Math.min(1,((fy-zt)/(1-zt))*2|0);
+      for(let x=0;x<cw;x++){const z=r*3+Math.min(2,x/cw*3|0),i=y*cw+x;area[z]++;
+        if(Math.abs(g[i]-prevG[i])>CFG.pix){cnt[z]++;tot++}}}
+    if(tot/n<.45){ // ignore whole-frame changes (camera shake, lighting)
+      const now=performance.now();
+      for(let z=0;z<6;z++){const f=cnt[z]/(area[z]||1),s=zs[z];
+        if(ast[z])ast[z].el.classList.toggle("sense",f>CFG.thr);
+        if(f>CFG.thr&&s.armed&&now-s.last>CFG.cool){s.armed=false;s.last=now;push(z)} // movement event + cooldown
+        else if(f<CFG.rst)s.armed=true}} // must calm down before the next event counts
+  }
+  prevG=g}
+camUI();
+</script>
+</body></html>
